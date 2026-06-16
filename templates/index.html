@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <meta name="description" content="A beautiful and modern way to explore, filter, and share Google Cloud BigQuery release notes.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-gradient-mesh"></div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="database" class="icon-db"></i>
+                    <i data-lucide="sparkles" class="icon-spark"></i>
+                </div>
+                <div>
+                    <h1>BigQuery Notes</h1>
+                    <p class="tagline">Stay updated with Google Cloud BigQuery</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div id="cache-indicator" class="cache-info" style="display: none;">
+                    <i data-lucide="clock" class="size-sm"></i>
+                    <span id="cache-time">Cached</span>
+                </div>
+                <button id="btn-refresh" class="btn btn-primary btn-refresh" title="Refresh Release Notes">
+                    <i data-lucide="rotate-cw" id="spinner"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search & Filter Controls -->
+        <section class="controls-card">
+            <div class="search-bar-container">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, partition, syntax)..." autocomplete="off">
+                <button id="btn-clear-search" class="btn-clear" style="display: none;">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="filter-options">
+                <div class="filter-group">
+                    <span class="filter-label">Filter Type:</span>
+                    <div class="filter-badges">
+                        <button class="filter-badge active" data-type="all">All</button>
+                        <button class="filter-badge" data-type="feature" data-color="feature">
+                            <span class="dot dot-feature"></span>Feature
+                        </button>
+                        <button class="filter-badge" data-type="issue" data-color="issue">
+                            <span class="dot dot-issue"></span>Issue
+                        </button>
+                        <button class="filter-badge" data-type="change" data-color="change">
+                            <span class="dot dot-change"></span>Change
+                        </button>
+                        <button class="filter-badge" data-type="deprecation" data-color="deprecation">
+                            <span class="dot dot-deprecation"></span>Deprecation
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="filter-divider"></div>
+                
+                <div class="sort-group">
+                    <span class="filter-label">Sort:</span>
+                    <select id="sort-select" class="select-control">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <p id="stats-text">Loading release notes...</p>
+            <div class="stats-actions">
+                <button id="btn-expand-all" class="btn btn-text">
+                    <i data-lucide="maximize-2"></i>
+                    <span>Expand All</span>
+                </button>
+                <button id="btn-collapse-all" class="btn btn-text">
+                    <i data-lucide="minimize-2"></i>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content (Timeline/Feed) -->
+        <main class="feed-container" id="feed-container">
+            <!-- Skeleton Loading State -->
+            <div class="skeleton-feed" id="skeleton-feed">
+                <div class="skeleton-card">
+                    <div class="skeleton-header"></div>
+                    <div class="skeleton-body"></div>
+                    <div class="skeleton-body short"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-header"></div>
+                    <div class="skeleton-body"></div>
+                    <div class="skeleton-body short"></div>
+                </div>
+            </div>
+            
+            <!-- Dynamic Content goes here -->
+            <div id="releases-list" class="releases-list"></div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <i data-lucide="search-code" class="empty-icon"></i>
+                <h3>No updates match your criteria</h3>
+                <p>Try clearing your search query or adjusting your filters.</p>
+                <button id="btn-reset-filters" class="btn btn-secondary">Reset Filters</button>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Explorer &bull; Built with Flask &amp; Vanilla web tech</p>
+            <p>Data sourced from <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener">Google Cloud Feeds</a></p>
+        </footer>
+    </div>
+
+    <!-- Twitter Draft / Share Modal -->
+    <div id="tweet-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i data-lucide="twitter" class="icon-twitter"></i>
+                    <h3>Compose Post to X</h3>
+                </div>
+                <button id="modal-close" class="btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Simulating an X/Twitter post box -->
+                <div class="twitter-box">
+                    <div class="twitter-avatar">
+                        <div class="avatar-fallback">BQ</div>
+                    </div>
+                    <div class="twitter-content">
+                        <div class="twitter-user-info">
+                            <span class="user-display">Cloud Explorer</span>
+                            <span class="user-handle">@CloudExplorer</span>
+                        </div>
+                        <div class="textarea-wrapper">
+                            <textarea id="tweet-textarea" rows="5" placeholder="What's happening?"></textarea>
+                        </div>
+                        
+                        <!-- Link preview card if there's a link -->
+                        <div id="link-preview" class="link-preview-card" style="display: none;">
+                            <div class="link-preview-details">
+                                <span class="link-domain">cloud.google.com</span>
+                                <h4 class="link-title">Google Cloud BigQuery Documentation</h4>
+                                <p class="link-desc">Learn about query optimization, data warehouses, and serverless analytics.</p>
+                                <span id="link-preview-url" class="link-url-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <div class="modal-left-actions">
+                    <!-- Character counter circular visual -->
+                    <div class="char-counter-container">
+                        <svg class="progress-ring" width="30" height="30">
+                            <circle class="progress-ring__circle-bg" stroke="#2f3336" stroke-width="2" fill="transparent" r="12" cx="15" cy="15"/>
+                            <circle class="progress-ring__circle" id="char-progress" stroke="#1d9bf0" stroke-width="2.5" fill="transparent" r="12" cx="15" cy="15"/>
+                        </svg>
+                        <span id="char-count">280</span>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button id="btn-copy-tweet" class="btn btn-secondary">
+                        <i data-lucide="copy" class="size-sm"></i>
+                        <span>Copy Text</span>
+                    </button>
+                    <button id="btn-post-tweet" class="btn btn-twitter-post">
+                        <i data-lucide="external-link" class="size-sm"></i>
+                        <span>Post on X</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Application Javascript -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

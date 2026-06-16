@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // State Management
     let allReleases = []; // Original raw feed entries
     let parsedNotes = []; // Cleaned up and parsed individual updates
+    let currentFilteredNotes = []; // Currently filtered active notes
     let bookmarks = JSON.parse(localStorage.getItem('bq_bookmarks') || '[]');
     let currentFilterType = 'all';
     let currentSort = 'newest';
@@ -20,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statsText = document.getElementById('stats-text');
     const btnExpandAll = document.getElementById('btn-expand-all');
     const btnCollapseAll = document.getElementById('btn-collapse-all');
+    const btnExportCsv = document.getElementById('btn-export-csv');
     const releasesList = document.getElementById('releases-list');
     const skeletonFeed = document.getElementById('skeleton-feed');
     const emptyState = document.getElementById('empty-state');
@@ -111,6 +113,37 @@ document.addEventListener('DOMContentLoaded', () => {
             
             renderFilteredFeed();
         });
+        
+        // Theme Toggler
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const iconSun = themeToggleBtn.querySelector('.icon-sun');
+        const iconMoon = themeToggleBtn.querySelector('.icon-moon');
+        
+        // Apply theme on load
+        const savedTheme = localStorage.getItem('bq_theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.documentElement.classList.add('light-theme');
+            iconSun.style.display = 'none';
+            iconMoon.style.display = 'block';
+        }
+        
+        themeToggleBtn.addEventListener('click', () => {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            localStorage.setItem('bq_theme', isLight ? 'light' : 'dark');
+            
+            if (isLight) {
+                iconSun.style.display = 'none';
+                iconMoon.style.display = 'block';
+                showToast('Swapped to Light Theme', 'info');
+            } else {
+                iconSun.style.display = 'block';
+                iconMoon.style.display = 'none';
+                showToast('Swapped to Dark Theme', 'info');
+            }
+        });
+        
+        // Export CSV Button
+        btnExportCsv.addEventListener('click', exportToCSV);
         
         // Modal Events
         modalClose.addEventListener('click', closeTweetModal);
@@ -288,6 +321,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return true;
         });
 
+        // Store globally for Export CSV
+        currentFilteredNotes = filtered;
+
         // Group notes by date
         const grouped = {};
         filtered.forEach(note => {
@@ -343,7 +379,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h2>${group.date}</h2>
                     <span class="day-badge">${badgeCount} note${badgeCount > 1 ? 's' : ''}</span>
                 </div>
-                <div class="day-actions">
+                <div class="day-actions" style="display: flex; align-items: center; gap: 0.6rem;">
+                    <button class="btn-card-copy" title="Copy day's updates" data-date="${group.date}">
+                        <i data-lucide="copy" class="size-sm"></i>
+                    </button>
                     <i data-lucide="chevron-down" class="chevron-icon"></i>
                 </div>
             `;
@@ -351,6 +390,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Toggle Collapsed Card
             header.addEventListener('click', () => {
                 card.classList.toggle('collapsed');
+            });
+
+            // Card Copy Button
+            const btnCardCopy = header.querySelector('.btn-card-copy');
+            btnCardCopy.addEventListener('click', (e) => {
+                e.stopPropagation(); // Stop chevron toggle event
+                copyDayNotes(group.date, group.notes);
             });
             
             // Content container
@@ -553,6 +599,59 @@ document.addEventListener('DOMContentLoaded', () => {
         window.open(intentUrl, '_blank', 'width=550,height=420');
         closeTweetModal();
         showToast('Redirected to Twitter/X', 'info');
+    }
+
+    // Copy an entire Day's notes to Clipboard in Markdown Format
+    async function copyDayNotes(date, notes) {
+        try {
+            let text = `BigQuery Release Notes - ${date}\n`;
+            text += "=".repeat(text.length - 1) + "\n\n";
+            
+            notes.forEach((note, index) => {
+                text += `${index + 1}. [${note.type}] ${note.rawText}\n\n`;
+            });
+            
+            await navigator.clipboard.writeText(text);
+            showToast(`Copied notes for ${date} to clipboard!`, 'success');
+        } catch (err) {
+            showToast('Failed to copy to clipboard', 'error');
+        }
+    }
+
+    // Export Currently Filtered Notes to CSV File
+    function exportToCSV() {
+        if (currentFilteredNotes.length === 0) {
+            showToast('No updates to export', 'error');
+            return;
+        }
+        
+        const csvRows = [["Date", "Type", "Update Description", "Links"]];
+        
+        currentFilteredNotes.forEach(note => {
+            csvRows.push([
+                note.date,
+                note.type,
+                note.rawText,
+                (note.links || []).join('; ')
+            ]);
+        });
+        
+        // Parse into standard double-quoted CSV values
+        const csvString = csvRows.map(row => 
+            row.map(val => `"${val.replace(/"/g, '""').replace(/\n/g, ' ')}"`).join(',')
+        ).join('\n');
+        
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `bigquery_release_notes_${new Date().toISOString().slice(0,10)}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showToast(`Exported ${currentFilteredNotes.length} updates to CSV!`, 'success');
     }
 
     // Toast Notification Maker

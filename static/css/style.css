@@ -1113,3 +1113,252 @@ body {
         justify-content: space-between;
     }
 }
+
+/* Theme Toggle Button Styling */
+.btn-theme-toggle {
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-theme-toggle:hover {
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text-primary);
+    transform: scale(1.05);
+}
+
+.btn-theme-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Card Copy Button Styling */
+.btn-card-copy {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-card-copy:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+}
+
+/* ==========================================
+   Light Theme Variable & Control Overrides
+   ========================================== */
+:root.light-theme {
+    --bg-dark: #f8fafc;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --card-border: rgba(15, 23, 42, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    
+    /* Neon Accents (Adapted for contrast on light BG) */
+    --accent-blue: #0284c7;
+    --accent-purple: #7c3aed;
+    --accent-orange: #ea580c;
+    --accent-teal: #0d9488;
+    
+    /* Type Badges (Adapted for contrast) */
+    --tag-feature: #047857;
+    --tag-feature-bg: rgba(4, 120, 87, 0.1);
+    --tag-issue: #b91c1c;
+    --tag-issue-bg: rgba(185, 28, 28, 0.1);
+    --tag-change: #1d4ed8;
+    --tag-change-bg: rgba(29, 78, 216, 0.1);
+    --tag-deprecation: #b45309;
+    --tag-deprecation-bg: rgba(180, 83, 9, 0.1);
+    
+    --glass-blur: blur(20px);
+}
+
+/* Light Theme Overrides */
+.light-theme .bg-gradient-mesh {
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(2, 132, 199, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(13, 148, 136, 0.02) 0%, transparent 50%);
+}
+
+.light-theme .logo-area h1 {
+    background: linear-gradient(to right, #0f172a, #334155);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.light-theme #search-input {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+}
+
+.light-theme #search-input:focus {
+    background: #ffffff;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+.light-theme .select-control {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+}
+
+.light-theme .btn-theme-toggle {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #475569;
+}
+
+.light-theme .btn-theme-toggle:hover {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.light-theme .cache-info {
+    background: rgba(15, 23, 42, 0.05);
+    color: #64748b;
+}
+
+.light-theme .day-card {
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+}
+
+.light-theme .day-card:hover {
+    border-color: rgba(15, 23, 42, 0.15);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+
+.light-theme .day-header {
+    background: rgba(15, 23, 42, 0.01);
+    border-bottom-color: rgba(15, 23, 42, 0.04);
+}
+
+.light-theme .day-title h2 {
+    color: #0f172a;
+}
+
+.light-theme .day-badge {
+    background: rgba(2, 132, 199, 0.06);
+    color: var(--accent-blue);
+    border-color: rgba(2, 132, 199, 0.15);
+}
+
+.light-theme .btn-card-copy:hover {
+    background: rgba(15, 23, 42, 0.05);
+    color: #0f172a;
+}
+
+.light-theme .btn-secondary {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: #0f172a;
+}
+
+.light-theme .btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
+.light-theme .item-description code {
+    background: rgba(15, 23, 42, 0.05);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+.light-theme .release-item {
+    border-bottom-color: rgba(15, 23, 42, 0.04);
+}
+
+.light-theme .release-item:hover {
+    background-color: rgba(15, 23, 42, 0.005);
+}
+
+.light-theme .btn-share {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.05);
+}
+
+/* Light Theme Twitter Compose Modal */
+.light-theme .modal-backdrop {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.light-theme .modal-container {
+    background: #ffffff;
+    border: 1px solid #cfd9de;
+    box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15);
+}
+
+.light-theme .modal-header {
+    border-bottom-color: #eff3f4;
+}
+
+.light-theme .modal-title h3 {
+    color: #0f172a;
+}
+
+.light-theme .btn-close-modal {
+    color: #0f172a;
+}
+
+.light-theme .btn-close-modal:hover {
+    background-color: rgba(15, 23, 42, 0.05);
+}
+
+.light-theme .user-display {
+    color: #0f172a;
+}
+
+.light-theme #tweet-textarea {
+    color: #0f172a;
+}
+
+.light-theme .link-preview-card {
+    border-color: #cfd9de;
+}
+
+.light-theme .link-preview-card:hover {
+    background-color: rgba(15, 23, 42, 0.01);
+}
+
+.light-theme .link-title {
+    color: #0f172a;
+}
+
+.light-theme .modal-footer {
+    border-top-color: #eff3f4;
+}
+
+.light-theme .btn-twitter-post {
+    background-color: #0f1419;
+    color: #ffffff;
+}
+
+.light-theme .btn-twitter-post:hover {
+    background-color: #272c30;
+}
+
+.light-theme .btn-twitter-post:disabled {
+    background-color: #0f1419;
+    opacity: 0.5;
+}
+

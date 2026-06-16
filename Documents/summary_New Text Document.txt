@@ -1,0 +1,1 @@
+This document contains a Python script containing functions for user lookup and payment processing. The script's `process_payments` function calculates a ten percent tax on a list of items with simulated network latency. The `run_batch` function triggers these operations but will crash at runtime when attempting to access a user that does not exist in the dataset.
